@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ experiment.name }} — Experiment Report</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 24px; color: #111; }
+    h1 { margin-bottom: 0; }
+    .subtle { color: #555; }
+    .card { border: 1px solid #ddd; border-radius: 12px; padding: 16px; margin: 16px 0; }
+    table { border-collapse: collapse; width: 100%; margin-top: 8px; }
+    th, td { border: 1px solid #ddd; padding: 8px; font-size: 14px; }
+    th { background: #f6f6f6; text-align: left; }
+    code { background: #f3f3f3; padding: 2px 4px; border-radius: 6px; }
+    .ok { color: #0a7; font-weight: 700; }
+    .warn { color: #b50; font-weight: 700; }
+    .bad { color: #b00; font-weight: 800; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    img { max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 12px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <h1>{{ experiment.name }}</h1>
+  <div class="subtle">
+    {{ experiment.start_date }} → {{ experiment.end_date }} · assignment unit: <code>{{ experiment.assignment_unit }}</code>
+  </div>
+
+  <div class="card">
+    <h2>Executive summary</h2>
+    <p>{{ summary_text }}</p>
+    <ul>
+      <li>SRM check: <span class="{{ srm_badge }}">{{ srm_text }}</span></li>
+      <li>Recommendation: <strong>{{ recommendation }}</strong></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Data quality</h2>
+    <ul>
+      <li>Rows: <strong>{{ quality.rows }}</strong></li>
+      <li>Unique users: <strong>{{ quality.users }}</strong></li>
+      <li>Unique sessions: <strong>{{ quality.sessions }}</strong></li>
+      <li>Assignment integrity: <span class="{{ quality.integrity_badge }}">{{ quality.integrity_text }}</span></li>
+    </ul>
+    <div class="subtle">
+      If SRM fails, treat results as unreliable and investigate logging/randomization first.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Overall results</h2>
+    {{ overall_table_html | safe }}
+    <div class="subtle">
+      Includes BH-FDR <code>qvalue_bh</code> for multiple testing control across metrics.
+      For mean metrics, method may include CUPED if configured.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Results by segment</h2>
+    <p class="subtle">Segments help detect heterogeneity and rollout risks. Small segments are filtered by minimum sample size.</p>
+    {{ segment_table_html | safe }}
+  </div>
+
+  <div class="card">
+    <h2>Figures</h2>
+    <div class="grid">
+      {% for fig in figures %}
+      <div>
+        <div class="subtle">{{ fig.caption }}</div>
+        <img src="{{ fig.path }}" alt="{{ fig.caption }}" />
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Methods</h2>
+    <ul>
+      <li>Proportions: difference-in-proportions z-test; CI from normal approximation.</li>
+      <li>Means: bootstrap CI + bootstrap p-value on difference in means (robust to non-normality).</li>
+      <li>CUPED: variance reduction using a pre-experiment covariate (per-metric opt-in).</li>
+      <li>SRM: chi-square test vs expected allocation.</li>
+    </ul>
+  </div>
+
+  <div class="subtle">Generated at {{ generated_at }} by <code>expinsight</code>.</div>
+</body>
+</html>

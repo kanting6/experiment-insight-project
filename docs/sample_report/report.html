@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Homepage Checkout Nudge — Experiment Report</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 24px; color: #111; }
+    h1 { margin-bottom: 0; }
+    .subtle { color: #555; }
+    .card { border: 1px solid #ddd; border-radius: 12px; padding: 16px; margin: 16px 0; }
+    table { border-collapse: collapse; width: 100%; margin-top: 8px; }
+    th, td { border: 1px solid #ddd; padding: 8px; font-size: 14px; }
+    th { background: #f6f6f6; text-align: left; }
+    code { background: #f3f3f3; padding: 2px 4px; border-radius: 6px; }
+    .ok { color: #0a7; font-weight: 700; }
+    .warn { color: #b50; font-weight: 700; }
+    .bad { color: #b00; font-weight: 800; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    img { max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 12px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <h1>Homepage Checkout Nudge</h1>
+  <div class="subtle">
+    2026-01-01 → 2026-01-07 · assignment unit: <code>user_id</code>
+  </div>
+
+  <div class="card">
+    <h2>Executive summary</h2>
+    <p>End-to-end experiment readout with SRM guardrails, variance reduction (CUPED), bootstrap inference for means, and BH-FDR q-values for multiple testing.</p>
+    <ul>
+      <li>SRM check: <span class="ok">PASS</span></li>
+      <li>Recommendation: <strong>Iterate</strong></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Data quality</h2>
+    <ul>
+      <li>Rows: <strong>1986</strong></li>
+      <li>Unique users: <strong>1200</strong></li>
+      <li>Unique sessions: <strong>1986</strong></li>
+      <li>Assignment integrity: <span class="ok">PASS</span></li>
+    </ul>
+    <div class="subtle">
+      If SRM fails, treat results as unreliable and investigate logging/randomization first.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Overall results</h2>
+    <table><thead><tr><th>Metric</th><th>Control</th><th>Treatment</th><th>Diff (T-C)</th><th>Rel uplift</th><th>CI low</th><th>CI high</th><th>p-value</th><th>q (BH-FDR)</th><th>Method</th></tr></thead><tbody><tr><td>conversion_rate</td><td>0.1277</td><td>0.1156</td><td>-0.0121</td><td>-0.0949</td><td>-0.0491</td><td>0.0249</td><td>0.5209</td><td>0.6945</td><td>diff_in_proportions_ztest</td></tr><tr><td>revenue_per_user</td><td>7.9120</td><td>8.2818</td><td>0.3698</td><td>0.0467</td><td>-2.2214</td><td>3.3559</td><td>0.7775</td><td>0.7775</td><td>cuped+bootstrap_diff_means</td></tr><tr><td>bounce_rate</td><td>0.3397</td><td>0.3572</td><td>0.0175</td><td>0.0516</td><td>-0.0244</td><td>0.0594</td><td>0.4127</td><td>0.6945</td><td>diff_in_proportions_ztest</td></tr><tr><td>time_on_site_sec</td><td>78.18</td><td>76.84</td><td>-1.3437</td><td>-0.0172</td><td>-4.1902</td><td>1.4680</td><td>0.3150</td><td>0.6945</td><td>bootstrap_diff_means</td></tr></tbody></table>
+    <div class="subtle">
+      Includes BH-FDR <code>qvalue_bh</code> for multiple testing control across metrics.
+      For mean metrics, method may include CUPED if configured.
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Results by segment</h2>
+    <p class="subtle">Segments help detect heterogeneity and rollout risks. Small segments are filtered by minimum sample size.</p>
+    <table><thead><tr><th>Segment</th><th>Value</th><th>Metric</th><th>Diff (T-C)</th><th>Rel uplift</th><th>p-value</th><th>q (BH-FDR)</th><th>N control</th><th>N treatment</th></tr></thead><tbody><tr><td>device</td><td>desktop</td><td>conversion_rate</td><td>0.0198</td><td>0.1505</td><td>0.5299</td><td>0.6971</td><td>251</td><td>238</td></tr><tr><td>device</td><td>desktop</td><td>revenue_per_user</td><td>3.4118</td><td>0.4248</td><td>0.2050</td><td>0.6350</td><td>251</td><td>238</td></tr><tr><td>device</td><td>desktop</td><td>bounce_rate</td><td>0.0120</td><td>0.0485</td><td>0.6971</td><td>0.6971</td><td>405</td><td>394</td></tr><tr><td>device</td><td>desktop</td><td>time_on_site_sec</td><td>-2.3313</td><td>-0.0273</td><td>0.3175</td><td>0.6350</td><td>405</td><td>394</td></tr><tr><td>device</td><td>mobile</td><td>conversion_rate</td><td>-0.0331</td><td>-0.2646</td><td>0.1559</td><td>0.6235</td><td>352</td><td>359</td></tr><tr><td>device</td><td>mobile</td><td>revenue_per_user</td><td>-1.6360</td><td>-0.2091</td><td>0.3550</td><td>0.6833</td><td>352</td><td>359</td></tr><tr><td>device</td><td>mobile</td><td>bounce_rate</td><td>0.0187</td><td>0.0464</td><td>0.5125</td><td>0.6833</td><td>590</td><td>597</td></tr><tr><td>device</td><td>mobile</td><td>time_on_site_sec</td><td>-0.5034</td><td>-0.0069</td><td>0.8400</td><td>0.8400</td><td>590</td><td>597</td></tr><tr><td>channel</td><td>ads</td><td>conversion_rate</td><td>0.0796</td><td>0.8036</td><td>0.0956</td><td>0.1911</td><td>101</td><td>112</td></tr><tr><td>channel</td><td>ads</td><td>revenue_per_user</td><td>7.3598</td><td>1.1503</td><td>0.0675</td><td>0.1911</td><td>101</td><td>112</td></tr><tr><td>channel</td><td>ads</td><td>bounce_rate</td><td>-0.0734</td><td>-0.1813</td><td>0.1582</td><td>0.2109</td><td>163</td><td>181</td></tr><tr><td>channel</td><td>ads</td><td>time_on_site_sec</td><td>-0.5234</td><td>-0.0066</td><td>0.8675</td><td>0.8675</td><td>163</td><td>181</td></tr><tr><td>channel</td><td>direct</td><td>conversion_rate</td><td>-0.0101</td><td>-0.0949</td><td>0.7664</td><td>0.9298</td><td>159</td><td>155</td></tr><tr><td>channel</td><td>direct</td><td>revenue_per_user</td><td>-0.9041</td><td>-0.1502</td><td>0.7275</td><td>0.9298</td><td>159</td><td>155</td></tr><tr><td>channel</td><td>direct</td><td>bounce_rate</td><td>-0.0037</td><td>-0.0098</td><td>0.9298</td><td>0.9298</td><td>266</td><td>258</td></tr><tr><td>channel</td><td>direct</td><td>time_on_site_sec</td><td>-1.4176</td><td>-0.0183</td><td>0.6650</td><td>0.9298</td><td>266</td><td>258</td></tr><tr><td>channel</td><td>seo</td><td>conversion_rate</td><td>-0.0249</td><td>-0.1967</td><td>0.3627</td><td>0.4836</td><td>277</td><td>266</td></tr><tr><td>channel</td><td>seo</td><td>revenue_per_user</td><td>-0.7109</td><td>-0.0915</td><td>0.6975</td><td>0.6975</td><td>277</td><td>266</td></tr><tr><td>channel</td><td>seo</td><td>bounce_rate</td><td>0.0800</td><td>0.2861</td><td>0.0100</td><td>0.0399</td><td>447</td><td>456</td></tr><tr><td>channel</td><td>seo</td><td>time_on_site_sec</td><td>-2.1861</td><td>-0.0277</td><td>0.3000</td><td>0.4836</td><td>447</td><td>456</td></tr><tr><td>country</td><td>CA</td><td>bounce_rate</td><td>0.0833</td><td>0.3252</td><td>0.1317</td><td>0.2634</td><td>121</td><td>162</td></tr><tr><td>country</td><td>CA</td><td>time_on_site_sec</td><td>-2.8654</td><td>-0.0353</td><td>0.4750</td><td>0.4750</td><td>121</td><td>162</td></tr><tr><td>country</td><td>FR</td><td>bounce_rate</td><td>-0.0180</td><td>-0.0449</td><td>0.7873</td><td>0.8575</td><td>102</td><td>112</td></tr><tr><td>country</td><td>FR</td><td>time_on_site_sec</td><td>-0.7742</td><td>-0.0099</td><td>0.8575</td><td>0.8575</td><td>102</td><td>112</td></tr><tr><td>country</td><td>US</td><td>conversion_rate</td><td>0.0178</td><td>0.1525</td><td>0.4721</td><td>0.7500</td><td>359</td><td>356</td></tr><tr><td>country</td><td>US</td><td>revenue_per_user</td><td>2.2117</td><td>0.2809</td><td>0.2725</td><td>0.7500</td><td>359</td><td>356</td></tr><tr><td>country</td><td>US</td><td>bounce_rate</td><td>0.0078</td><td>0.0225</td><td>0.7789</td><td>0.7789</td><td>598</td><td>582</td></tr><tr><td>country</td><td>US</td><td>time_on_site_sec</td><td>-1.0578</td><td>-0.0136</td><td>0.5625</td><td>0.7500</td><td>598</td><td>582</td></tr></tbody></table>
+  </div>
+
+  <div class="card">
+    <h2>Figures</h2>
+    <div class="grid">
+      
+      <div>
+        <div class="subtle">Absolute lift by metric (overall).</div>
+        <img src="figures/uplift_by_metric.png" alt="Absolute lift by metric (overall)." />
+      </div>
+      
+      <div>
+        <div class="subtle">p-values by metric (overall).</div>
+        <img src="figures/pvalues_by_metric.png" alt="p-values by metric (overall)." />
+      </div>
+      
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Methods</h2>
+    <ul>
+      <li>Proportions: difference-in-proportions z-test; CI from normal approximation.</li>
+      <li>Means: bootstrap CI + bootstrap p-value on difference in means (robust to non-normality).</li>
+      <li>CUPED: variance reduction using a pre-experiment covariate (per-metric opt-in).</li>
+      <li>SRM: chi-square test vs expected allocation.</li>
+    </ul>
+  </div>
+
+  <div class="subtle">Generated at 2026-01-12T08:58:29Z by <code>expinsight</code>.</div>
+</body>
+</html>

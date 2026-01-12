@@ -1,0 +1,57 @@
+[project]
+name = "expinsight"
+version = "0.2.0"
+description = "Production-minded A/B test analysis + reporting (SRM + CUPED + FDR)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "Wenli Xie", email = "replace-me@example.com"}]
+dependencies = [
+  "numpy>=1.24",
+  "pandas>=2.0",
+  "scipy>=1.10",
+  "pydantic>=2.6",
+  "pyyaml>=6.0",
+  "typer>=0.12",
+  "rich>=13.7",
+  "jinja2>=3.1",
+  "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "mypy>=1.8",
+  "ruff>=0.6",
+  "pre-commit>=3.7",
+  "types-PyYAML>=6.0.12.20240311",
+]
+
+[project.scripts]
+expinsight = "expinsight.cli:app"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+fix = true
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["E501"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+no_implicit_optional = true
+check_untyped_defs = true
+pretty = true
+mypy_path = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

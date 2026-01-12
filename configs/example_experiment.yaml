@@ -1,0 +1,56 @@
+experiment:
+  name: "Homepage Checkout Nudge"
+  start_date: "2026-01-01"
+  end_date: "2026-01-07"
+  variants:
+    control: 0.50
+    treatment: 0.50
+  assignment_unit: "user_id"   # user-randomized experiment
+
+analysis:
+  alpha: 0.05
+  ci_level: 0.95
+  bootstrap_iters: 3000
+  srm_alpha: 0.001
+  segments:
+    - "device"
+    - "channel"
+    - "country"
+
+metrics:
+  primary:
+    - name: "conversion_rate"
+      kind: "proportion"
+      unit: "user"
+      numerator: "converted_any"
+      denominator: "users"
+      direction: "higher_is_better"
+      description: "Share of users with at least one purchase in the window."
+
+  secondary:
+    - name: "revenue_per_user"
+      kind: "mean"
+      unit: "user"
+      column: "revenue_sum"
+      cuped_covariate: "pre_revenue_30d"
+      direction: "higher_is_better"
+      description: "Total revenue per user (sum over sessions) with CUPED using pre-experiment spend."
+
+    - name: "bounce_rate"
+      kind: "proportion"
+      unit: "session"
+      numerator: "bounced"
+      denominator: "sessions"
+      direction: "lower_is_better"
+      description: "Share of sessions that bounced (1 pageview)."
+
+    - name: "time_on_site_sec"
+      kind: "mean"
+      unit: "session"
+      column: "time_on_site_sec"
+      direction: "higher_is_better"
+      description: "Seconds per session."
+
+guardrails:
+  - name: "srmsafe"
+    description: "SRM p-value should be > srm_alpha; otherwise results are unreliable."
